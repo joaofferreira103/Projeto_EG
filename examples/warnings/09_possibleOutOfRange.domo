@@ -1,0 +1,13 @@
+// expect: possibleOutOfRange
+// brightness está em [0, 100]; depois de somar 10 pode chegar a 110.
+// A semântica só verifica valores constantes; aqui é preciso uma análise de intervalos.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+    device pir : motion_sensor;
+
+    rule mais_luz on signal pir.motion_detected {
+      lamp.brightness = lamp.brightness + 10;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// expect: possibleDivisionByZero
+// "passos" vale 0 quando é usado como divisor. A semântica só deteta divisões por
+// expressões constantes; aqui é preciso propagar o valor pelo CFG.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+
+    rule rampa on at 07:00 {
+      var passos : int = 0;
+      lamp.brightness = 100 / passos;
+    }
+  }
+}

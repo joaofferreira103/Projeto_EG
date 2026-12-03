@@ -1,0 +1,13 @@
+// expect: overwrittenWrite
+// Duas escritas seguidas na mesma propriedade, sem wait entre elas: a primeira nunca
+// chega a ter efeito visível na casa (mas pode disparar regras "on change").
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+
+    rule jantar on at 20:00 {
+      lamp.brightness = 30;
+      lamp.brightness = 70;
+    }
+  }
+}

@@ -1,0 +1,18 @@
+// expect: impossibleComparison
+// "modo" só alguma vez vale "casa" ou "fora"; "Fora" (com maiúscula) nunca acontece.
+home "Casa" {
+  var modo : string = "casa";
+
+  zone Sala {
+    device lamp : dimmer;
+    device door : door_lock;
+
+    rule sair on signal door.opened {
+      modo = "fora";
+    }
+
+    rule apagar on every 10 min when modo == "Fora" {
+      lamp.turn_off();
+    }
+  }
+}

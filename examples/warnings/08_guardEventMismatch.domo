@@ -1,0 +1,11 @@
+// expect: guardEventMismatch
+// A regra só corre às 08:00, e a essa hora "now > 20:00" é falso: nunca faz nada.
+home "Casa" {
+  zone Sala {
+    device shade : blind;
+
+    rule abrir on at 08:00 when now > 20:00 {
+      shade.position = 100;
+    }
+  }
+}

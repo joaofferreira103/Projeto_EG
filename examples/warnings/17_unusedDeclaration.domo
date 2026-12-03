@@ -1,0 +1,16 @@
+// expect: unusedDeclaration
+// A cena "cinema" nunca é ativada e o sensor "probe" não é usado por nenhuma regra.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+    device probe : temp_sensor;
+
+    scene cinema {
+      lamp.brightness = 5;
+    }
+
+    rule noite on at 22:00 {
+      lamp.turn_off();
+    }
+  }
+}
