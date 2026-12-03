@@ -1,0 +1,14 @@
+// expect: ineffectiveCommand
+// fade_to() numa luz que acabou de ser desligada. Segundo o catálogo, fade_to só muda
+// brightness e não liga a luz, por isso o utilizador não vê nada.
+// (É o caso de wake_up depois de goodnight em valid/03_full.domo.)
+home "Casa" {
+  zone Quarto {
+    device lamp : dimmer;
+
+    rule despertar on at 07:00 {
+      lamp.turn_off();
+      lamp.fade_to(60);
+    }
+  }
+}

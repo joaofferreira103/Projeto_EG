@@ -1,0 +1,12 @@
+// expect: unusedVariable
+// A variável local "extra" é declarada e nunca lida.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+
+    rule jantar on at 20:00 {
+      var extra : int = 5;
+      lamp.brightness = 40;
+    }
+  }
+}

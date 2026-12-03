@@ -1,0 +1,15 @@
+// expect: deadBranch
+// "limite > 20" é sempre falso (limite é a constante 10): o ramo nunca executa.
+home "Casa" {
+  const limite : int = 10;
+
+  zone Sala {
+    device lamp : dimmer;
+
+    rule verifica on at 09:00 {
+      if limite > 20 {
+        lamp.brightness = 100;
+      }
+    }
+  }
+}

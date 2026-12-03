@@ -1,0 +1,17 @@
+// expect: stateOverride
+// modo_eco baixa o termóstato às 23:00, mas manter_conforto volta a subi-lo na
+// primeira mudança de temperatura: o modo eco dura poucos minutos.
+// (É o caso de eco_mode/keep_warm em valid/03_full.domo.)
+home "Casa" {
+  zone Quarto {
+    device heater : thermostat;
+
+    rule modo_eco on at 23:00 {
+      heater.target_temp = 18.0;
+    }
+
+    rule manter_conforto on change heater.current_temp {
+      heater.target_temp = 21.5;
+    }
+  }
+}

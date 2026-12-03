@@ -1,0 +1,14 @@
+// expect: overlappingExecution
+// A regra corre de minuto a minuto mas demora 5 minutos (wait): cada execução começa
+// antes de a anterior acabar, e as escritas de execuções diferentes misturam-se.
+home "Casa" {
+  zone Jardim {
+    device lamp : dimmer;
+
+    rule pisca on every 1 min {
+      lamp.turn_on();
+      wait 5 min;
+      lamp.turn_off();
+    }
+  }
+}

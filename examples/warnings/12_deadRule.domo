@@ -1,0 +1,14 @@
+// expect: deadRule
+// "away" começa a false e nenhuma regra ou cena o escreve: a guarda é sempre falsa
+// e o alarme nunca dispara. (É o caso de door_alert em valid/03_full.domo.)
+home "Casa" {
+  var away : bool = false;
+
+  zone Hall {
+    device door : door_lock;
+
+    rule alarme on signal door.opened when away {
+      notify "Porta aberta com a casa vazia";
+    }
+  }
+}

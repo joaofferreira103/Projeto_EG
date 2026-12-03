@@ -1,0 +1,13 @@
+// expect: unsafeUnlock
+// Qualquer movimento destranca a porta, sem guarda: basta alguém passar à janela.
+// Política de segurança do domínio: unlock() só com uma guarda (ex.: not away).
+home "Casa" {
+  zone Hall {
+    device door : door_lock;
+    device pir : motion_sensor;
+
+    rule abrir_a_quem_chega on signal pir.motion_detected {
+      door.unlock();
+    }
+  }
+}

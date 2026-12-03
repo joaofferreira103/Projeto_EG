@@ -1,0 +1,17 @@
+// expect: ruleConflict
+// Duas regras no mesmo evento escrevem valores diferentes na mesma propriedade e
+// nenhuma tem priority: o resultado depende da ordem de execução.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+    device pir : motion_sensor;
+
+    rule acolhimento on signal pir.motion_detected {
+      lamp.brightness = 80;
+    }
+
+    rule poupanca on signal pir.motion_detected {
+      lamp.brightness = 5;
+    }
+  }
+}

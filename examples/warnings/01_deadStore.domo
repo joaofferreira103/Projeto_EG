@@ -1,0 +1,13 @@
+// expect: deadStore
+// O valor 50 é sobrescrito antes de ser lido: a inicialização não serve para nada.
+home "Casa" {
+  zone Sala {
+    device lamp : dimmer;
+
+    rule jantar on at 20:00 {
+      var nivel : int = 50;
+      nivel = 30;
+      lamp.brightness = nivel;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+// expect: cancellingCommands
+// unlock() desfaz o lock() da mesma regra: a porta acaba destrancada, ao contrário do
+// que a notificação diz.
+home "Casa" {
+  zone Hall {
+    device door : door_lock;
+
+    rule sair on at 08:00 {
+      door.lock();
+      notify "Porta trancada";
+      door.unlock();
+    }
+  }
+}

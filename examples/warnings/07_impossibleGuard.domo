@@ -1,0 +1,13 @@
+// expect: impossibleGuard
+// A noite atravessa a meia-noite: nenhuma hora é ao mesmo tempo > 22:00 e < 06:00.
+// O correto seria "now > 22:00 or now < 06:00".
+home "Casa" {
+  zone Corredor {
+    device lamp : dimmer;
+    device pir : motion_sensor;
+
+    rule luz_de_presenca on signal pir.motion_detected when now > 22:00 and now < 06:00 {
+      lamp.brightness = 10;
+    }
+  }
+}
