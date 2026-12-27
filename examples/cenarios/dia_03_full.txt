@@ -1,0 +1,11 @@
+// Um dia na casa de valid/03_full.domo.
+00:00 set Floor1.Living.heater.current_temp = 20.0
+07:30 signal Floor1.Living.motion.motion_detected
+12:00 set Floor1.Kitchen.oven.power = true
+12:00 set Floor1.Kitchen.oven.consumption = 2500.0
+12:06 set Floor1.Kitchen.oven.consumption = 0.0
+18:00 signal Floor1.Hall.door.opened
+22:45 signal Floor1.Living.motion.motion_detected
+23:10 set Floor1.Living.heater.current_temp = 18.5   // desfaz o modo eco das 23:00
+23:20 set Floor2.Bedroom.probe.value = 27.0          // reabre a persiana
+23:30 end
