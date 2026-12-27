@@ -38,6 +38,7 @@ DSL para configurar casas inteligentes. Um programa = um único `home "nome" { .
 | [testes/qualidade.py](testes/qualidade.py) | `python -m testes.qualidade`. Métricas da gramática (Power & Malloy), deteção de conflitos, cobertura de produções, mutação por remoção de tokens. Alimenta [docs/QUALIDADE.md](docs/QUALIDADE.md). |
 | [docs/GRAMATICA_ATRIBUTOS.md](docs/GRAMATICA_ATRIBUTOS.md) | Gramática de atributos (subconjunto): `decls`, `env`, `envIn/envOut`, `gtypes`, `type`, `const`, `calls`, `errors`; ordem de avaliação em 4 fases e mapeamento para `semantic.py`. |
 | [docs/AVISOS.md](docs/AVISOS.md) | Catálogo dos 18 avisos da Fase 2 (erros que a semântica deixa passar): código, exemplo, IR e análise que o deteta; problemas reais do `03_full`; extensões propostas ao catálogo. |
+| [docs/PLANO.md](docs/PLANO.md), [docs/DECISOES.md](docs/DECISOES.md) | Plano atual da Parte II (substitui as datas do plano de 22 nov) e registo de decisões, base do relatório: **cada decisão nova é registada aí**. |
 | [examples/warnings/](examples/warnings/) | Um programa por aviso, com `// expect: <aviso>`. Todos passam a semântica (exit 0); ainda não são lidos pelos testes. |
 | [examples/](examples/) | `valid/01_minimal`, `02_typical`, `03_full` (casa completa com 2 pisos, cenas, grupos, regras — o exemplo de referência) e 20 inválidos semânticos, um por código de erro. |
 
