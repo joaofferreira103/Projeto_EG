@@ -7,19 +7,19 @@ Entrega a **14 de janeiro de 2027** (GitHub), apresentação a **15 de janeiro**
 | Pedido no enunciado | Estado | O que falta |
 |---|---|---|
 | 1. CFG e outras representações | feito | — |
-| 2. Análise estática | desenhada em [AVISOS.md](AVISOS.md), sem código | tudo o resto |
+| 2. Análise estática | 7 avisos feitos, em [ANALISES.md](ANALISES.md) | — |
 | 3. Transformação com evidência de correção | por fazer | simplificador, interpretador, testes |
 | 4. Ferramenta integrada | cada módulo corre à parte | comando único e relatório HTML |
 | Relatório e apresentação | capítulos soltos em `docs/`, 4 casos em `docs/apresentacao/` | juntar tudo no fim |
 
-A bateria de testes passa toda (154/154).
+A bateria de testes passa toda (214/214).
 
 ## Etapas
 
 ### 1. Fechar a base (até 29 dez)
 
 - [x] Decidir `priority`, `wait` e `fade_to` (S1, S3 e S4 em [DECISOES.md](DECISOES.md)).
-- [ ] Confirmar o resto da semântica de execução (S2 e S5 a S8).
+- [x] Decidir o resto da semântica de execução (S2 e S5 a S8).
 - [x] `activate` passa a contar com as escritas da cena (`domo/cfg.py`).
 - [x] O grafo de interação regista escritas em variáveis globais (`domo/interaction.py`).
 - [x] Um teste para cada falha.
@@ -30,12 +30,12 @@ A bateria de testes passa toda (154/154).
 
 Em `domo/analyses.py`, com os avisos a apontar a linha:
 
-- [ ] `ruleConflict`: regras do mesmo evento que escrevem valores diferentes.
-- [ ] `triggerCycle`: regras que se disparam em ciclo.
-- [ ] `deadBranch` e `deadRule`: propagação de constantes, que tem de esquecer o estado da casa em cada `wait` (consequência de S3).
-- [ ] `deadStore`: variável local escrita e nunca lida.
-- [ ] `stateOverride`: regras de eventos diferentes que se anulam. É a primeira a cair se faltar tempo.
-- [ ] `testes/test_analises.py`, a ler o `// expect:` de `examples/warnings/`.
+- [x] `ruleConflict`: regras do mesmo evento que escrevem valores diferentes.
+- [x] `triggerCycle`: regras que se disparam em ciclo.
+- [x] `deadBranch` e `deadRule`: propagação de constantes, que esquece o estado da casa em cada `wait` (consequência de S3).
+- [x] `deadStore` e `unusedVariable`: variável local escrita e nunca lida.
+- [x] `stateOverride`: regras de eventos diferentes que se anulam.
+- [x] `testes/test_analises.py`, a ler o `// expect:` de `examples/warnings/`.
 
 **Pronto quando:** cada aviso implementado é encontrado no seu exemplo, e `03_full.domo` dá os avisos previstos em AVISOS.md.
 

@@ -1,6 +1,6 @@
 # Erros que um utilizador do Domo pode cometer, vistos nos grafos
 
-Os quatro programas abaixo **passam a análise semântica sem erros** (`python -m domo.analisador` termina com código 0). Mesmo assim, configuram mal a casa. Os grafos da Fase 1 mostram cada problema; transformá-los em avisos é a Fase 2. O catálogo completo, com 18 avisos, está em [../AVISOS.md](../AVISOS.md).
+Os quatro programas abaixo **passam a análise semântica sem erros** (`python -m domo.analisador` termina com código 0). Mesmo assim, configuram mal a casa. Os grafos da Fase 1 mostram cada problema; `python -m domo.analyses` transforma-os em avisos. O catálogo completo, com 18 avisos, está em [../AVISOS.md](../AVISOS.md).
 
 Nos diagramas, **a vermelho** está o que revela o erro. Os SVG em [grafos/](grafos/) são a saída direta das ferramentas, sem anotações.
 
@@ -18,8 +18,8 @@ Nos diagramas, **a vermelho** está o que revela o erro. Os SVG em [grafos/](gra
 [examples/warnings/11_triggerCycle.domo](../../examples/warnings/11_triggerCycle.domo)
 
 ```
-rule persiana_segue_luz on change lamp.brightness { shade.position = 50; }
-rule luz_segue_persiana on change shade.position  { lamp.brightness = 40; }
+rule persiana_segue_luz on change lamp.brightness { shade.position = 100 - lamp.brightness; }
+rule luz_segue_persiana on change shade.position  { lamp.brightness = shade.position; }
 rule ajuste_fino on change heater.target_temp { heater.target_temp = heater.target_temp + 0.5; }
 ```
 
@@ -32,16 +32,16 @@ flowchart LR
   p2{{"shade.position"}}
   p3{{"heater.target_temp"}}
   p1 ==>|"change"| r1
-  r1 -->|"= 50"| p2
+  r1 -->|"= 100 - brightness"| p2
   p2 ==>|"change"| r2
-  r2 -->|"= 40"| p1
+  r2 -->|"= position"| p1
   p3 ==>|"change"| r3
   r3 -->|"= target_temp + 0.5"| p3
   linkStyle 0,1,2,3,4,5 stroke:#d62728,stroke-width:3px
 ```
 
 - **O problema:** cada regra, sozinha, está correta. Juntas formam um ciclo no grafo.
-- **Na casa:** a luz e a persiana ficam a oscilar. O termóstato sobe 0,5 °C de cada vez sem parar.
+- **Na casa:** com a luz a 80, a persiana vai para 20, a luz para 20, a persiana para 80, a luz para 80, e recomeça. O termóstato sobe 0,5 °C de cada vez sem parar.
 - **Deteção:** procurar ciclos (componentes fortemente ligadas) no grafo de interação.
 
 Grafo gerado: [grafos/1_ciclo.svg](grafos/1_ciclo.svg)
@@ -148,6 +148,7 @@ Grafo gerado: [grafos/4_redefinicao_cfg.svg](grafos/4_redefinicao_cfg.svg)
 ```
 python -m domo.analisador examples/warnings/11_triggerCycle.domo        # passa sem erros
 python -m domo.interaction examples/warnings/11_triggerCycle.domo       # mostra o ciclo
+python -m domo.analyses examples/warnings/11_triggerCycle.domo          # avisa
 python -m domo.cfg examples/warnings/01_deadStore.domo --defuse          # mostra a definição sem uso
 python -m domo.interaction examples/warnings/13_stateOverride.domo --formato svg -o grafo.svg
 ```

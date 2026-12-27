@@ -7,20 +7,21 @@ from typing import Dict, List, Optional, Set, Tuple
 from lark import Tree, Token
 
 # "effects": propriedades que cada comando altera (usado pelas representações intermédias,
-# para saber que lamp.turn_on() muda lamp.power e pode disparar "on change lamp.power").
+# para saber que lamp.turn_on() muda lamp.power e pode disparar "on change lamp.power") e o
+# valor com que ficam: um valor fixo, "toggle" (o contrário do atual) ou "arg" (o argumento).
 DEVICE_CATALOG = {
     "light": {
         "props": {"power": ("bool", "ro")},
         "commands": {"turn_on": [], "turn_off": [], "toggle": []},
         "events": set(),
-        "effects": {"turn_on": ["power"], "turn_off": ["power"], "toggle": ["power"]},
+        "effects": {"turn_on": {"power": True}, "turn_off": {"power": False}, "toggle": {"power": "toggle"}},
     },
     "dimmer": {
         "props": {"power": ("bool", "ro"), "brightness": ("int", "rw")},
         "commands": {"turn_on": [], "turn_off": [], "toggle": [], "fade_to": ["int"]},
         "events": set(),
         "ranges": {"brightness": (0, 100), "fade_to": (0, 100)},
-        "effects": {"turn_on": ["power"], "turn_off": ["power"], "toggle": ["power"], "fade_to": ["brightness"]},
+        "effects": {"turn_on": {"power": True}, "turn_off": {"power": False}, "toggle": {"power": "toggle"}, "fade_to": {"brightness": "arg"}},
     },
     "thermostat": {
         "props": {"target_temp": ("real", "rw"), "current_temp": ("real", "ro")},
@@ -41,7 +42,7 @@ DEVICE_CATALOG = {
         "props": {"locked": ("bool", "ro")},
         "commands": {"lock": [], "unlock": []},
         "events": {"opened"},
-        "effects": {"lock": ["locked"], "unlock": ["locked"]},
+        "effects": {"lock": {"locked": True}, "unlock": {"locked": False}},
     },
     "blind": {
         "props": {"position": ("int", "rw")},
@@ -53,7 +54,7 @@ DEVICE_CATALOG = {
         "props": {"power": ("bool", "ro"), "consumption": ("real", "ro")},
         "commands": {"turn_on": [], "turn_off": []},
         "events": set(),
-        "effects": {"turn_on": ["power"], "turn_off": ["power"]},
+        "effects": {"turn_on": {"power": True}, "turn_off": {"power": False}},
     },
 }
 

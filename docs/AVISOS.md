@@ -2,7 +2,9 @@
 
 A análise semântica da Parte I rejeita programas **mal formados**: tipos errados, nomes por declarar, constantes fora do intervalo, ciclos em `activate`. Um programa pode passar essa verificação e mesmo assim configurar mal a casa. Pode ter uma regra que nunca dispara, duas regras que se contradizem, ou uma porta que se destranca sozinha.
 
-Este capítulo cataloga esses erros. Cada um tem um código de aviso, um exemplo mínimo em [examples/warnings/](../examples/warnings/) e a representação intermédia que permite detetá-lo. Os 18 exemplos passam todos a verificação semântica atual (`python -m domo.analisador` termina com código 0), o que mostra que nenhum é detetado hoje. Detetá-los é o objetivo da Fase 2.
+Este capítulo cataloga esses erros. Cada um tem um código de aviso, um exemplo mínimo em [examples/warnings/](../examples/warnings/) e a representação intermédia que permite detetá-lo. Os 18 exemplos passam todos a verificação semântica (`python -m domo.analisador` termina com código 0).
+
+**Implementados** em [domo/analyses.py](../domo/analyses.py): `deadStore`, `unusedVariable`, `deadBranch`, `ruleConflict`, `triggerCycle`, `deadRule` e `stateOverride`. A descrição, os resultados e as limitações estão em [ANALISES.md](ANALISES.md). Os outros 11 são trabalho futuro.
 
 Os avisos não impedem a execução do programa, ao contrário dos erros semânticos. Muitos dependem de uma aproximação (o programa *pode* ter o problema), por isso a decisão fica com o utilizador.
 
@@ -137,8 +139,8 @@ Para dar menos falsos positivos podem usar-se as guardas. Se a análise de inter
 ### 2.2 `triggerCycle`: cascata cíclica
 
 ```
-rule persiana_segue_luz on change lamp.brightness { shade.position = 50; }
-rule luz_segue_persiana on change shade.position { lamp.brightness = 40; }
+rule persiana_segue_luz on change lamp.brightness { shade.position = 100 - lamp.brightness; }
+rule luz_segue_persiana on change shade.position { lamp.brightness = shade.position; }
 rule ajuste_fino on change heater.target_temp { heater.target_temp = heater.target_temp + 0.5; }
 ```
 
@@ -150,7 +152,7 @@ luz_segue_persiana -> persiana_segue_luz
 ajuste_fino -> ajuste_fino
 ```
 
-Falta procurar ciclos (componentes fortemente ligadas) e emitir o aviso com o caminho. Na casa real, isto põe dispositivos a oscilar e enche a rede de comandos. Pode haver refinamento: um ciclo em que as escritas são constantes iguais estabiliza depois de uma volta (escrever 50 em algo que já está a 50 não gera `change`). Um ciclo com `+ 0.5` não estabiliza.
+A análise procura ciclos (componentes fortemente ligadas) e emite o aviso com o caminho. Na casa real, isto põe dispositivos a oscilar e enche a rede de comandos. O aviso distingue dois casos: um ciclo em que as escritas são constantes iguais estabiliza depois de uma volta (escrever 50 em algo que já está a 50 não gera `change`). Um ciclo com `+ 0.5` não estabiliza.
 
 ### 2.3 `deadRule`: regra que nunca faz nada
 

@@ -2,14 +2,14 @@
 
 Uso (na raiz do repositório):
     python -m testes                 # todas as secções
-    python -m testes gramatica ir    # só algumas: gramatica, ast, ir
+    python -m testes gramatica ir    # só algumas: gramatica, ast, ir, analises
 """
 import sys
 
-from . import test_ast, test_gramatica, test_ir
+from . import test_analises, test_ast, test_gramatica, test_ir
 from .comum import Relatorio
 
-SECOES = {"gramatica": test_gramatica, "ast": test_ast, "ir": test_ir}
+SECOES = {"gramatica": test_gramatica, "ast": test_ast, "ir": test_ir, "analises": test_analises}
 
 
 def main(argv):

@@ -36,13 +36,19 @@ class Analysis(Generic[T]):
     def transfer(self, node: CFGNode, fact: T) -> T:
         raise NotImplementedError
 
+    def edge(self, node: CFGNode, label: str, fact: T) -> T:
+        """O facto que segue pela saída `label` de node. Só interessa às análises forward
+        que distinguem o ramo V do F."""
+        return fact
+
 
 def solve(cfg: CFG, analysis: Analysis[T]) -> Tuple[Dict[int, T], Dict[int, T]]:
     """Devolve (IN, OUT): o facto à entrada e à saída de cada nó.
     Para uma análise backward, IN é o facto antes do nó na ordem de execução e OUT depois."""
     fwd = analysis.forward
     start = cfg.entry if fwd else cfg.exit
-    before = (lambda n: [p for p, _ in cfg.pred(n)]) if fwd else (lambda n: [s for s, _ in cfg.succ(n)])
+    before = (lambda n: [analysis.edge(cfg.nodes[p], l, last[p]) for p, l in cfg.pred(n)]) if fwd \
+        else (lambda n: [last[s] for s, _ in cfg.succ(n)])
     after = (lambda n: [s for s, _ in cfg.succ(n)]) if fwd else (lambda n: [p for p, _ in cfg.pred(n)])
 
     first = {n: analysis.bottom(cfg) for n in cfg.nodes}   # facto antes do nó (no sentido da análise)
@@ -52,7 +58,7 @@ def solve(cfg: CFG, analysis: Analysis[T]) -> Tuple[Dict[int, T], Dict[int, T]]:
     while work:
         n = work.pop(0)
         if n != start:
-            first[n] = analysis.join(last[p] for p in before(n))
+            first[n] = analysis.join(before(n))
         new = analysis.transfer(cfg.nodes[n], first[n])
         if new != last[n]:
             last[n] = new

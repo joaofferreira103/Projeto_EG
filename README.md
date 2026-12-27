@@ -97,16 +97,19 @@ domo/              código da ferramenta (pacote Python)
   cfg.py             grafo de fluxo de controlo de cada regra e cena
   dataflow.py        framework de fluxo de dados e cadeias definição-uso
   interaction.py     grafo de interação entre regras
+  constants.py       propagação de constantes
+  analyses.py        avisos: conflitos, ciclos, regras e código que nunca correm
   render.py          exportação de grafos para DOT, Mermaid e SVG
 testes/            verificação
   __main__.py        corre a bateria de testes (python -m testes)
   casos.py           programas de teste da Parte I
-  test_*.py          testes por fase: gramatica, ast, ir
+  test_*.py          testes por fase: gramatica, ast, ir, analises
   qualidade.py       métricas e avaliação da gramática
 docs/              documentação para o relatório
-  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md
+  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md, AVISOS.md, ANALISES.md
+  PLANO.md, DECISOES.md   plano da Parte II e registo de decisões
   enunciados/        enunciados do TP1 e do TP2
-examples/          programas Domo: valid/ e invalid_semantic/ (um por código de erro)
+examples/          programas Domo: valid/, invalid_semantic/ (um por código de erro) e warnings/ (um por aviso)
 experimentos/      estudos pontuais (avaliação do LarkAG)
 ```
 
@@ -126,7 +129,9 @@ python -m domo.cfg examples/valid/03_full.domo --unidade keep_warm --defuse
 python -m domo.cfg examples/valid/03_full.domo --blocos --formato svg -o cfg.svg
 python -m domo.interaction examples/valid/03_full.domo --formato svg -o interacao.svg
 
-python -m testes                  # bateria de testes (ou só algumas secções: gramatica, ast, ir)
+python -m domo.analyses examples/valid/03_full.domo                    # avisos sobre a configuração
+
+python -m testes                  # bateria de testes (ou só algumas secções: gramatica, ast, ir, analises)
 python -m testes.qualidade        # métricas da gramática
 ```
 
