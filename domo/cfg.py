@@ -12,7 +12,8 @@ instrução se pode executar a seguir. A construção segue a estrutura do AST:
 
 Não há while, por isso todos os ciclos terminam: o teste do repeat/for acaba sempre por dar F.
 `activate` liga ao CFG da cena num grafo interprocedimental (ProgramCFG.call_edges),
-sem distinguir os vários sítios de onde a cena é chamada.
+sem distinguir os vários sítios de onde a cena é chamada. O nó de chamada lê e escreve o
+que a cena lê e escreve (link_calls), para as análises de uma regra não a ignorarem.
 
 Uso: python -m domo.cfg ficheiro.domo [--unidade NOME] [--formato texto|dot|mermaid|svg]
                                        [--blocos] [--defuse] [-o saida]
@@ -37,7 +38,7 @@ class CFGNode:
     ast: Optional[A.Node] = None
     uses: Set[Loc] = field(default_factory=set)
     defs: Set[Loc] = field(default_factory=set)
-    strong: bool = True         # as escritas em defs são fortes?
+    kills: Set[Loc] = field(default_factory=set)    # escritas fortes: as de defs que substituem sempre o valor anterior
     callee: object = None       # símbolo da cena, num nó de chamada
 
     @property
@@ -100,7 +101,8 @@ class CFGBuilder:
 
     def new(self, kind, label, ast=None, uses=None, defs=None, strong=True, callee=None) -> int:
         n = len(self.cfg.nodes)
-        self.cfg.nodes[n] = CFGNode(n, kind, label, ast, uses or set(), defs or set(), strong, callee)
+        self.cfg.nodes[n] = CFGNode(n, kind, label, ast, uses or set(), defs or set(),
+                                    set(defs or ()) if strong else set(), callee)
         return n
 
     def connect(self, preds: List[Pred], node: int):
@@ -179,7 +181,33 @@ def build_cfgs(program: A.Program, locator: Optional[Locator] = None) -> Program
             cfg = builder.build(n)
             units[cfg.name] = cfg
             by_symbol[n.sym] = cfg
-    return ProgramCFG(units, by_symbol)
+    pcfg = ProgramCFG(units, by_symbol)
+    link_calls(pcfg)
+    return pcfg
+
+
+def link_calls(pcfg: ProgramCFG):
+    """Preenche uses/defs/kills dos nós `activate` com o resumo da cena chamada.
+
+    As cenas chamadas são tratadas primeiro, para o resumo incluir as que elas ativam.
+    A semântica rejeita ciclos de activate; se houver um, cada cena só é visitada uma vez."""
+    from .dataflow import summary
+    summaries, visited = {}, set()
+
+    def visit(cfg):
+        if cfg.name in visited:
+            return
+        visited.add(cfg.name)
+        for n in cfg.nodes.values():
+            scene = pcfg.by_symbol.get(n.callee) if n.kind == "call" else None
+            if scene:
+                visit(scene)
+                n.uses, n.defs, n.kills = summaries.get(scene.name, (set(), set(), set()))
+        if cfg.kind == "scene":
+            summaries[cfg.name] = summary(cfg)
+
+    for cfg in pcfg.units.values():
+        visit(cfg)
 
 
 # ---------------------------------------------------------------- blocos básicos
@@ -284,7 +312,11 @@ def to_text(cfg: CFG) -> str:
         if n.uses:
             line += f"   lê {{{', '.join(sorted(map(str, n.uses)))}}}"
         if n.defs:
-            line += f"   escreve {'' if n.strong else 'um de '}{{{', '.join(sorted(map(str, n.defs)))}}}"
+            weak = n.defs - n.kills
+            if n.kills:
+                line += f"   escreve {{{', '.join(sorted(map(str, n.kills)))}}}"
+            if weak:
+                line += f"   {'pode escrever' if n.kind == 'call' else 'escreve um de'} {{{', '.join(sorted(map(str, weak)))}}}"
         out.append(line)
     return "\n".join(out)
 
@@ -294,7 +326,7 @@ def main(argv=None):
     import sys
     from .builder import load_file
     from .render import emit
-    ap = argparse.ArgumentParser(description="Grafo de fluxo de controlo das regras e cenas.")
+    ap = argparse.ArgumentParser(prog="python -m domo cfg", description="Grafo de fluxo de controlo das regras e cenas.")
     ap.add_argument("ficheiro")
     ap.add_argument("--unidade", help="regra ou cena (nome simples ou qualificado); omisso = todas")
     ap.add_argument("--formato", choices=["texto", "dot", "mermaid", "svg"], default="texto")

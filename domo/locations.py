@@ -26,6 +26,11 @@ class Loc:
     def is_property(self) -> bool:
         return self.member is not None
 
+    @property
+    def is_local(self) -> bool:
+        """Variável declarada num bloco: só existe durante a execução dessa regra ou cena."""
+        return self.symbol.scope is not None and self.symbol.scope.is_block
+
     def __str__(self) -> str:
         return self.symbol.qualname + (f".{self.member}" if self.member else "")
 

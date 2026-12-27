@@ -39,3 +39,5 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 
+# Página gerada por python -m domo report
+/relatorio.html

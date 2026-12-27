@@ -1,5 +1,6 @@
 // expect: triggerCycle
-// luz_segue_persiana e persiana_segue_luz disparam-se uma à outra sem fim.
+// luz_segue_persiana e persiana_segue_luz disparam-se uma à outra sem fim: com a luz a 80,
+// a persiana vai para 20, a luz para 20, a persiana para 80, a luz para 80, e recomeça.
 // ajuste_fino dispara-se a si própria: cada escrita em target_temp é uma nova mudança.
 home "Casa" {
   zone Sala {
@@ -8,11 +9,11 @@ home "Casa" {
     device heater : thermostat;
 
     rule persiana_segue_luz on change lamp.brightness {
-      shade.position = 50;
+      shade.position = 100 - lamp.brightness;
     }
 
     rule luz_segue_persiana on change shade.position {
-      lamp.brightness = 40;
+      lamp.brightness = shade.position;
     }
 
     rule ajuste_fino on change heater.target_temp {

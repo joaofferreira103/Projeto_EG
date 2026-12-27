@@ -87,6 +87,7 @@ A árvore fica assim simples. Para ver a derivação completa, usa-se a opção 
 
 ```
 domo/              código da ferramenta (pacote Python)
+  __main__.py        comando único: python -m domo <comando>
   domo.lark          gramática
   parser.py          análise léxica e sintática
   semantic.py        análise semântica e catálogo de dispositivos
@@ -97,39 +98,60 @@ domo/              código da ferramenta (pacote Python)
   cfg.py             grafo de fluxo de controlo de cada regra e cena
   dataflow.py        framework de fluxo de dados e cadeias definição-uso
   interaction.py     grafo de interação entre regras
+  constants.py       propagação de constantes
+  analyses.py        avisos: conflitos, ciclos, regras e código que nunca correm
+  transform.py       simplificador Domo → Domo
+  interp.py          simulador: corre um programa com um cenário de eventos
+  report.py          página HTML com todos os resultados
   render.py          exportação de grafos para DOT, Mermaid e SVG
 testes/            verificação
   __main__.py        corre a bateria de testes (python -m testes)
   casos.py           programas de teste da Parte I
-  test_*.py          testes por fase: gramatica, ast, ir
+  test_*.py          testes por fase: gramatica, ast, ir, analises, simulador, transform, ferramenta
+  aleatorio.py       gerador de programas e cenários aleatórios
   qualidade.py       métricas e avaliação da gramática
 docs/              documentação para o relatório
-  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md
+  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md, AVISOS.md, ANALISES.md, TRANSFORMACAO.md, FERRAMENTA.md
+  PLANO.md, DECISOES.md   plano da Parte II e registo de decisões
   enunciados/        enunciados do TP1 e do TP2
-examples/          programas Domo: valid/ e invalid_semantic/ (um por código de erro)
+examples/          programas Domo: valid/, invalid_semantic/ (um por código de erro) warnings/ (um por aviso) e cenarios/ (para o simulador)
 experimentos/      estudos pontuais (avaliação do LarkAG)
+```
+
+## Como instalar
+
+É preciso Python 3.10 ou mais recente (testado com o 3.14). O [Graphviz](https://graphviz.org/download/) (comando `dot`) é opcional e serve para desenhar os grafos.
+
+```
+python3 -m venv .venv
+source .venv/bin/activate          # no Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 ## Como executar
 
-Na raiz do repositório:
+Na raiz do repositório. `python -m domo` mostra todos os comandos.
 
 ```
-pip install -r requirements.txt
+python -m domo report examples/valid/03_full.domo --cenario examples/cenarios/dia_03_full.txt
+```
 
-python -m domo.analisador examples/valid/02_typical.domo               # análise completa
-python -m domo.analisador examples/valid/02_typical.domo --tree        # árvore sintática
-python -m domo.analisador examples/valid/02_typical.domo --derivacao   # árvore de derivação
+Este comando cria `relatorio.html`, com os avisos, os grafos, o programa simplificado e um dia simulado. Cada passo também se pode correr sozinho:
 
-python -m domo.pretty examples/valid/03_full.domo                      # código regenerado a partir do AST
-python -m domo.cfg examples/valid/03_full.domo --unidade keep_warm --defuse
-python -m domo.cfg examples/valid/03_full.domo --blocos --formato svg -o cfg.svg
-python -m domo.interaction examples/valid/03_full.domo --formato svg -o interacao.svg
+```
+python -m domo check examples/valid/02_typical.domo                    # léxico, sintaxe e semântica
+python -m domo check examples/valid/02_typical.domo --tree             # árvore sintática
+python -m domo check examples/valid/02_typical.domo --derivacao        # árvore de derivação
+python -m domo ast examples/valid/03_full.domo                         # AST elaborado
+python -m domo cfg examples/valid/03_full.domo --unidade keep_warm --defuse
+python -m domo graph examples/valid/03_full.domo --formato svg -o interacao.svg
+python -m domo analyze examples/valid/03_full.domo                     # avisos
+python -m domo transform examples/valid/03_full.domo --diff            # programa simplificado
+python -m domo simulate examples/valid/03_full.domo examples/cenarios/dia_03_full.txt
 
-python -m testes                  # bateria de testes (ou só algumas secções: gramatica, ast, ir)
+python -m testes                  # bateria de testes
+python -m testes ir analises      # só algumas secções
 python -m testes.qualidade        # métricas da gramática
 ```
 
-O formato `svg` precisa do Graphviz (`dot`). Os formatos `dot` e `mermaid` não precisam.
-
-A avaliação da linguagem e da gramática está em [docs/QUALIDADE.md](docs/QUALIDADE.md), a especificação de parte da semântica em [docs/GRAMATICA_ATRIBUTOS.md](docs/GRAMATICA_ATRIBUTOS.md) e as representações intermédias da Parte II em [docs/REPRESENTACOES.md](docs/REPRESENTACOES.md).
+A avaliação da linguagem e da gramática está em [docs/QUALIDADE.md](docs/QUALIDADE.md), a especificação de parte da semântica em [docs/GRAMATICA_ATRIBUTOS.md](docs/GRAMATICA_ATRIBUTOS.md), as representações intermédias em [docs/REPRESENTACOES.md](docs/REPRESENTACOES.md), as análises em [docs/ANALISES.md](docs/ANALISES.md), o simplificador em [docs/TRANSFORMACAO.md](docs/TRANSFORMACAO.md) e a arquitetura em [docs/FERRAMENTA.md](docs/FERRAMENTA.md).

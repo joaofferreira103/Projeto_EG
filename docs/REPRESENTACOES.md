@@ -38,7 +38,7 @@ Há um CFG por regra e por cena. Cada instrução é um nó. `if`, guardas `when
 | `if c { A } else { B }` | `[if c]` segue para `A` (V) ou `B` (F); os dois continuam na instrução seguinte. `else if` é um `if` no ramo F |
 | `repeat n times { A }` | `[repeat n] → [mais uma iteração?]`, que segue para `A` (V) ou para a instrução seguinte (F); `A` volta ao teste |
 | `for x in g { A }` | igual ao `repeat`, com o teste `x ← próximo de g` |
-| `activate S` | nó de chamada, que continua na instrução seguinte |
+| `activate S` | nó de chamada, que lê e escreve o que `S` lê e escreve e continua na instrução seguinte |
 
 O ENTRY de uma regra mostra o evento que a dispara (`on change heater.current_temp`). O CFG representa o que acontece **depois** de o evento ocorrer.
 
@@ -47,6 +47,8 @@ O ENTRY de uma regra mostra o evento que a dispara (`on change heater.current_te
 **Blocos básicos** (`--blocos`). Os nós podem ser agrupados em sequências máximas em que só se entra pelo primeiro nó e só se sai pelo último. Isto dá uma vista mais compacta, útil para o relatório e para programas grandes.
 
 **CFG interprocedimental.** `activate S` liga o nó de chamada ao ENTRY do CFG de `S` (seta tracejada, sem `--unidade`). A ligação não distingue de onde a cena foi chamada. Basta para as análises previstas, porque o Domo não tem parâmetros nem valores de retorno: uma cena só lê e escreve o estado global.
+
+**Resumo de uma cena.** Para as análises de uma regra não ignorarem as cenas que ela ativa, cada nó de chamada tem o resumo da cena (`summary`, em [domo/dataflow.py](../domo/dataflow.py)): o que lê de fora, o que pode escrever e o que escreve em **todos** os caminhos. Só as escritas garantidas apagam definições anteriores. Os resumos calculam-se das cenas chamadas para as que chamam, por isso incluem `activate` encadeados.
 
 Exemplo: a regra `keep_warm` de `03_full.domo`, com as cadeias definição-uso a tracejado (`--defuse`):
 
@@ -99,12 +101,13 @@ No exemplo acima, `gap` é escrito no nó 2 e lido nos dois `if`. A leitura do s
 | Evento | `signal motion.motion_detected`, `at 23:00`, `every 5 min` |
 | Regra, cena | `Floor1.Living.welcome`, `goodnight` |
 | Propriedade (escrita ou observada) | `Floor1.Living.lamp.power` |
+| Variável global (escrita) | `Floor1.visits` |
 
 | Aresta | Significado |
 |---|---|
 | evento → regra | a regra reage ao evento |
 | propriedade → regra (`change`) | a regra reage a mudanças da propriedade |
-| regra/cena → propriedade | a regra escreve a propriedade (atribuição ou efeito de um comando) |
+| regra/cena → propriedade ou variável | a regra escreve-a (atribuição ou efeito de um comando) |
 | regra/cena → cena (`activate`) | ativação de uma cena |
 
 As escritas vêm dos nós do CFG, por isso incluem as que estão dentro de `if` e de ciclos. O grafo mostra o que **pode** acontecer. As escritas de uma regra incluem as das cenas que ela ativa, direta ou indiretamente: `bedtime` escreve `Floor1.Hall.door.locked`, através de `goodnight`.
@@ -145,8 +148,8 @@ Em [testes/test_ir.py](../testes/test_ir.py) (`python -m testes ir`):
   - as decisões têm exatamente as saídas V e F, e os outros nós uma única saída;
   - os blocos básicos particionam os nós.
 - **Forma exata do CFG** de regras vazias, guardas, `if` sem `else`, `repeat` vazio, `keep_warm` e `bedtime`.
-- **Cadeias definição-uso:** escrita forte que apaga, escrita dentro de `if` que não apaga, escrita através de `for` que é fraca.
-- **Grafo de interação:** a cascata acima e as escritas propagadas por `activate` encadeados.
+- **Cadeias definição-uso:** escrita forte que apaga, escrita dentro de `if` que não apaga, escrita através de `for` que é fraca, e o que uma cena ativada lê e escreve (sempre, só num ramo, nos dois ramos, encadeada).
+- **Grafo de interação:** a cascata acima as escritas propagadas por `activate` encadeados e as escritas em variáveis globais.
 - **Exportação:** 138 grafos DOT aceites pelo Graphviz, mais os Mermaid correspondentes.
 
 Para garantir que os testes não passam por acaso, introduziram-se dois erros de propósito: todas as escritas passaram a fracas, e a saída F das guardas foi removida. Ambos foram detetados.
@@ -156,4 +159,5 @@ Para garantir que os testes não passam por acaso, introduziram-se dois erros de
 - O CFG interprocedimental não distingue os pontos de chamada de uma cena. Não faz diferença sem parâmetros, mas uma análise sensível ao contexto teria de os separar.
 - O grafo de interação é uma sobreaproximação. Uma escrita dentro de um `if` que nunca é verdadeiro continua a aparecer. A propagação de constantes da Fase 2 reduz este problema.
 - As mudanças vindas do ambiente (sensores, ações manuais) não estão modeladas. Uma regra `on change probe.value` só é disparada pelo exterior.
+- As cadeias definição-uso não contam com o que outras regras escrevem durante um `wait`.
 - Os efeitos de `wait` no tempo não estão representados. Duas regras que escrevem a mesma propriedade em momentos diferentes da sua execução aparecem como escritas da mesma regra.
