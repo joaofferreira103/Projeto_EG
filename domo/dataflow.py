@@ -86,7 +86,7 @@ class ReachingDefinitions(Analysis[frozenset]):
     def transfer(self, node, fact):
         if not node.defs:
             return fact
-        kept = {d for d in fact if not (node.strong and d[1] in node.defs)}
+        kept = {d for d in fact if d[1] not in node.kills}
         return frozenset(kept | {(node.id, l) for l in node.defs})
 
 
@@ -101,3 +101,32 @@ def def_use_chains(cfg: CFG) -> List[Tuple[int, int, Loc]]:
                 if l == loc:
                     chains.append((d, n.id, loc))
     return sorted(chains, key=lambda c: (c[1], c[0], str(c[2])))
+
+
+# ---------------------------------------------------------------- resumo de uma cena
+
+class MustWrite(Analysis[frozenset]):
+    """Localizações escritas em todos os caminhos desde o ENTRY (escritas garantidas)."""
+
+    def boundary(self, cfg):
+        return frozenset()
+
+    def bottom(self, cfg):
+        return frozenset().union(*(n.kills for n in cfg.nodes.values()))
+
+    def join(self, facts):
+        return frozenset.intersection(*facts)
+
+    def transfer(self, node, fact):
+        return fact | node.kills
+
+
+def summary(cfg: CFG) -> Tuple[Set[Loc], Set[Loc], Set[Loc]]:
+    """O que uma cena faz, visto por quem a ativa: (leituras, escritas, escritas garantidas).
+
+    Só conta como leitura o que pode vir de fora: um valor que a cena escreve antes de ler
+    não depende de quem a chamou. As variáveis locais da cena ficam de fora."""
+    uses = {l for d, _, l in def_use_chains(cfg) if d == cfg.entry and not l.is_local}
+    defs = {l for n in cfg.nodes.values() for l in n.defs if not l.is_local}
+    must, _ = solve(cfg, MustWrite())
+    return uses, defs, {l for l in must[cfg.exit] if not l.is_local}

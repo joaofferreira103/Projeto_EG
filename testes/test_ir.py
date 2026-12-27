@@ -58,7 +58,34 @@ DEF_USE = [
           "scene S { Z.a.brightness = 1; for l in g { l.brightness = 2; } var y : int = Z.a.brightness; }"), "S",
      [("Z.a.brightness = 1", "var y : int = Z.a.brightness", "Z.a.brightness"),
       ("l.brightness = 2", "var y : int = Z.a.brightness", "Z.a.brightness")]),
+    ("activate: o que a cena escreve substitui o valor anterior",
+     prog("device d : dimmer; scene E { d.brightness = 0; } "
+          "rule R on at 08:00 { d.brightness = 80; activate E; if d.brightness > 50 { } }"), "R",
+     [("activate E", "if d.brightness > 50", "d.brightness")]),
+    ("activate: escrita condicional da cena não apaga a anterior",
+     prog("var c : bool = true; device d : dimmer; scene E { if c { d.brightness = 0; } } "
+          "rule R on at 08:00 { d.brightness = 80; activate E; if d.brightness > 50 { } }"), "R",
+     [("rule R", "activate E", "c"), ("activate E", "if d.brightness > 50", "d.brightness"),
+      ("d.brightness = 80", "if d.brightness > 50", "d.brightness")]),
+    ("activate: escrita nos dois ramos da cena é garantida",
+     prog("device d : dimmer; scene E { if d.power { d.brightness = 0; } else { d.brightness = 1; } } "
+          "rule R on at 08:00 { d.brightness = 80; activate E; if d.brightness > 50 { } }"), "R",
+     [("rule R", "activate E", "d.power"), ("activate E", "if d.brightness > 50", "d.brightness")]),
+    ("activate encadeado, com a cena de fora declarada primeiro",
+     prog("device d : dimmer; scene A { activate B; } scene B { d.brightness = 0; } "
+          "rule R on at 08:00 { d.brightness = 80; activate A; if d.brightness > 50 { } }"), "R",
+     [("activate A", "if d.brightness > 50", "d.brightness")]),
+    ("activate: a cena lê o que a regra escreveu; os locais da cena não saem",
+     prog("var x : int = 0; var y : int = 0; scene E { var t : int = x; y = t; } "
+          "rule R on at 08:00 { x = 1; activate E; }"), "R",
+     [("x = 1", "activate E", "x")]),
 ]
+
+GLOBAIS = prog("""var away : bool = false; device door : door_lock;
+    scene sair { var t : bool = true; away = t; }
+    rule manha on at 09:00 { activate sair; }
+    rule volta on at 18:00 { away = false; }
+    rule alarme on signal door.opened when away { notify "x"; }""")
 
 
 def fonte(src_ou_exemplo: str) -> str:
@@ -123,6 +150,11 @@ def correr(r: Relatorio):
     efeitos = {str(e.loc) for e in build_interaction(load(exemplo(FULL)).program).all_effects("bedtime")}
     r.verifica({"Floor1.Hall.door.locked", "Floor2.Bedroom.heater.target_temp"} <= efeitos,
                "interação: bedtime escreve o que goodnight e eco_mode escrevem (activate encadeado)")
+    ig = build_interaction(load(GLOBAIS).program)
+    escritores = {u: [str(e.loc) for e in ig.all_effects(u)] for u in ig.cfgs.units}
+    r.verifica(escritores == {"sair": ["away"], "manha": ["away"], "volta": ["away"], "alarme": []},
+               "interação: escritas em variáveis globais, sem as locais", f"obtido: {escritores}")
+    r.verifica(not ig.effects["manha"], "interação: as escritas da cena não contam como diretas da regra")
 
     grafos = []
     for s in sem_erros:

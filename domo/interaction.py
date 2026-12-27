@@ -9,11 +9,12 @@ Nós:
     regra       Floor1.Living.welcome
     cena        goodnight
     propriedade Floor1.Living.lamp.power (só as que são escritas ou observadas)
+    variável    away (globais da casa ou de uma zona que alguma regra ou cena escreve)
 
 Arestas:
     evento -> regra          "dispara":  a regra reage a este evento
     propriedade -> regra     "change":   a regra reage a mudanças desta propriedade
-    regra/cena -> propriedade a regra escreve-a (atribuição ou efeito de um comando)
+    regra/cena -> propriedade a regra escreve-a (atribuição ou efeito de um comando); igual para variáveis
     regra/cena -> cena       "activate"
 
 Um caminho regra A -> propriedade P -> regra B quer dizer que A pode disparar B.
@@ -65,7 +66,7 @@ class Effect:
 class InteractionGraph:
     cfgs: ProgramCFG
     triggers: Dict[str, Trigger] = field(default_factory=dict)          # regra -> evento
-    effects: Dict[str, List[Effect]] = field(default_factory=dict)      # regra/cena -> escritas diretas
+    effects: Dict[str, List[Effect]] = field(default_factory=dict)      # regra/cena -> escritas diretas (propriedades e variáveis globais)
     activates: Dict[str, Set[str]] = field(default_factory=dict)        # regra/cena -> cenas
     reads: Dict[str, Set[Loc]] = field(default_factory=dict)            # regra/cena -> leituras (incl. guarda)
 
@@ -112,7 +113,7 @@ class InteractionGraph:
 
         def prop(loc: Loc):
             if loc not in prop_ids:
-                prop_ids[loc] = node(("prop", loc), str(loc), "hexagon")
+                prop_ids[loc] = node(("prop", loc), str(loc), "hexagon" if loc.is_property else "note")
             return prop_ids[loc]
 
         for name, cfg in self.cfgs.units.items():
@@ -172,12 +173,12 @@ def build_interaction(program: A.Program, cfgs: Optional[ProgramCFG] = None) -> 
     for name, cfg in cfgs.units.items():
         if cfg.kind == "rule":
             ig.triggers[name] = trigger_of(cfg.decl)
-        ig.effects[name] = [Effect(name, loc, n.id, n.ast, not n.strong)
-                            for n in cfg.nodes.values() for loc in sorted(n.defs, key=str)
-                            if loc.is_property]
+        ig.effects[name] = [Effect(name, loc, n.id, n.ast, not n.kills)
+                            for n in cfg.nodes.values() if n.kind != "call"      # as da cena entram por all_effects
+                            for loc in sorted(n.defs, key=str) if not loc.is_local]
         ig.activates[name] = {cfgs.by_symbol[n.callee].name for n in cfg.nodes.values()
                               if n.kind == "call" and n.callee in cfgs.by_symbol}
-        ig.reads[name] = set().union(*(n.uses for n in cfg.nodes.values()))
+        ig.reads[name] = set().union(*(n.uses for n in cfg.nodes.values() if n.kind != "call"))
     return ig
 
 

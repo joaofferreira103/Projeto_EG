@@ -6,24 +6,25 @@ Entrega a **14 de janeiro de 2027** (GitHub), apresentação a **15 de janeiro**
 
 | Pedido no enunciado | Estado | O que falta |
 |---|---|---|
-| 1. CFG e outras representações | feito | corrigir duas falhas (etapa 1) |
+| 1. CFG e outras representações | feito | — |
 | 2. Análise estática | desenhada em [AVISOS.md](AVISOS.md), sem código | tudo o resto |
 | 3. Transformação com evidência de correção | por fazer | simplificador, interpretador, testes |
 | 4. Ferramenta integrada | cada módulo corre à parte | comando único e relatório HTML |
 | Relatório e apresentação | capítulos soltos em `docs/`, 4 casos em `docs/apresentacao/` | juntar tudo no fim |
 
-A bateria de testes passa toda (147/147).
+A bateria de testes passa toda (154/154).
 
 ## Etapas
 
 ### 1. Fechar a base (até 29 dez)
 
-- [ ] Decidir a semântica de execução (S1 a S8 em [DECISOES.md](DECISOES.md)).
-- [ ] `activate` passa a contar com as escritas da cena (`domo/cfg.py`).
-- [ ] O grafo de interação regista escritas em variáveis globais (`domo/interaction.py`).
-- [ ] Um teste para cada falha.
+- [x] Decidir `priority`, `wait` e `fade_to` (S1, S3 e S4 em [DECISOES.md](DECISOES.md)).
+- [ ] Confirmar o resto da semântica de execução (S2 e S5 a S8).
+- [x] `activate` passa a contar com as escritas da cena (`domo/cfg.py`).
+- [x] O grafo de interação regista escritas em variáveis globais (`domo/interaction.py`).
+- [x] Um teste para cada falha.
 
-**Pronto quando:** os dois programas da secção "Falhas conhecidas" dão o resultado certo e os testes antigos continuam a passar.
+**Pronto quando:** os dois programas da secção "Falhas corrigidas" dão o resultado certo e os testes antigos continuam a passar.
 
 ### 2. Análises (até 2 jan)
 
@@ -31,7 +32,7 @@ Em `domo/analyses.py`, com os avisos a apontar a linha:
 
 - [ ] `ruleConflict`: regras do mesmo evento que escrevem valores diferentes.
 - [ ] `triggerCycle`: regras que se disparam em ciclo.
-- [ ] `deadBranch` e `deadRule`: propagação de constantes.
+- [ ] `deadBranch` e `deadRule`: propagação de constantes, que tem de esquecer o estado da casa em cada `wait` (consequência de S3).
 - [ ] `deadStore`: variável local escrita e nunca lida.
 - [ ] `stateOverride`: regras de eventos diferentes que se anulam. É a primeira a cair se faltar tempo.
 - [ ] `testes/test_analises.py`, a ler o `// expect:` de `examples/warnings/`.
@@ -59,11 +60,11 @@ Em `domo/analyses.py`, com os avisos a apontar a linha:
 
 O dia 14 fica só para a entrega.
 
-## Falhas conhecidas
+## Falhas corrigidas
 
-Confirmadas a 27 de dezembro. Corrigem-se antes das análises, que herdariam o erro.
+Encontradas e corrigidas a 27 de dezembro, antes das análises, que herdariam o erro. Cada uma tem testes em `testes/test_ir.py`.
 
-**Escritas de uma cena ignoradas.** A última leitura devia ver o 0 da cena. As cadeias definição-uso ligam-na ao 80:
+**Escritas de uma cena ignoradas.** A última leitura devia ver o 0 da cena, mas as cadeias definição-uso ligavam-na ao 80:
 
 ```
 scene escuro { lamp.brightness = 0; }
@@ -74,7 +75,7 @@ rule r on at 08:00 {
 }
 ```
 
-**Escritas em variáveis globais ignoradas.** O grafo de interação não lista `sair` como escritora de `away`, e o aviso `deadRule` diria, sem razão, que o alarme nunca dispara:
+**Escritas em variáveis globais ignoradas.** O grafo de interação não listava `sair` como escritora de `away`, e o aviso `deadRule` diria, sem razão, que o alarme nunca dispara:
 
 ```
 var away : bool = false;
