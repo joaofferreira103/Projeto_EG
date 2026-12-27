@@ -99,17 +99,20 @@ domo/              código da ferramenta (pacote Python)
   interaction.py     grafo de interação entre regras
   constants.py       propagação de constantes
   analyses.py        avisos: conflitos, ciclos, regras e código que nunca correm
+  transform.py       simplificador Domo → Domo
+  interp.py          simulador: corre um programa com um cenário de eventos
   render.py          exportação de grafos para DOT, Mermaid e SVG
 testes/            verificação
   __main__.py        corre a bateria de testes (python -m testes)
   casos.py           programas de teste da Parte I
-  test_*.py          testes por fase: gramatica, ast, ir, analises
+  test_*.py          testes por fase: gramatica, ast, ir, analises, simulador, transform
+  aleatorio.py       gerador de programas e cenários aleatórios
   qualidade.py       métricas e avaliação da gramática
 docs/              documentação para o relatório
-  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md, AVISOS.md, ANALISES.md
+  GRAMATICA_ATRIBUTOS.md, QUALIDADE.md, REPRESENTACOES.md, AVISOS.md, ANALISES.md, TRANSFORMACAO.md
   PLANO.md, DECISOES.md   plano da Parte II e registo de decisões
   enunciados/        enunciados do TP1 e do TP2
-examples/          programas Domo: valid/, invalid_semantic/ (um por código de erro) e warnings/ (um por aviso)
+examples/          programas Domo: valid/, invalid_semantic/ (um por código de erro) warnings/ (um por aviso) e cenarios/ (para o simulador)
 experimentos/      estudos pontuais (avaliação do LarkAG)
 ```
 
@@ -130,8 +133,10 @@ python -m domo.cfg examples/valid/03_full.domo --blocos --formato svg -o cfg.svg
 python -m domo.interaction examples/valid/03_full.domo --formato svg -o interacao.svg
 
 python -m domo.analyses examples/valid/03_full.domo                    # avisos sobre a configuração
+python -m domo.transform examples/valid/03_full.domo --diff            # programa simplificado
+python -m domo.interp examples/valid/03_full.domo examples/cenarios/dia_03_full.txt   # simula um dia
 
-python -m testes                  # bateria de testes (ou só algumas secções: gramatica, ast, ir, analises)
+python -m testes                  # bateria de testes (ou só algumas secções: gramatica, ast, ir, analises, simulador, simplificador)
 python -m testes.qualidade        # métricas da gramática
 ```
 

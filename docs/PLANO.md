@@ -8,11 +8,11 @@ Entrega a **14 de janeiro de 2027** (GitHub), apresentação a **15 de janeiro**
 |---|---|---|
 | 1. CFG e outras representações | feito | — |
 | 2. Análise estática | 7 avisos feitos, em [ANALISES.md](ANALISES.md) | — |
-| 3. Transformação com evidência de correção | por fazer | simplificador, interpretador, testes |
+| 3. Transformação com evidência de correção | feita, em [TRANSFORMACAO.md](TRANSFORMACAO.md) | — |
 | 4. Ferramenta integrada | cada módulo corre à parte | comando único e relatório HTML |
 | Relatório e apresentação | capítulos soltos em `docs/`, 4 casos em `docs/apresentacao/` | juntar tudo no fim |
 
-A bateria de testes passa toda (214/214).
+A bateria de testes passa toda (269/269).
 
 ## Etapas
 
@@ -41,9 +41,9 @@ Em `domo/analyses.py`, com os avisos a apontar a linha:
 
 ### 3. Interpretador e simplificador (até 7 jan)
 
-- [ ] `domo/interp.py`: recebe um programa e uma sequência de eventos, devolve o estado da casa e as notificações.
-- [ ] `domo/transform.py`: dobragem de constantes, ramos mortos, escritas mortas, regras que nunca disparam.
-- [ ] Testes: original e simplificado comportam-se da mesma forma nas mesmas sequências de eventos, e simplificar duas vezes dá o mesmo que uma.
+- [x] `domo/interp.py`: recebe um programa e uma sequência de eventos, devolve o estado da casa e as notificações.
+- [x] `domo/transform.py`: dobragem de constantes, ramos mortos, escritas mortas, regras que nunca disparam.
+- [x] Testes: original e simplificado comportam-se da mesma forma nas mesmas sequências de eventos, e simplificar duas vezes dá o mesmo que uma.
 
 **Pronto quando:** a equivalência passa em todos os exemplos e em sequências de eventos aleatórias.
 

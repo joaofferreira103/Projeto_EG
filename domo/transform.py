@@ -12,7 +12,8 @@ Repete até nada mudar, porque uma simplificação abre caminho a outras.
 O que nunca faz:
 - tirar ou trocar escritas em dispositivos: podem disparar `on change` e veem-se na casa;
 - tirar uma expressão que possa falhar (divisão por zero), porque o erro para a regra;
-- criar um erro de compilação: `x / passos` com passos = 0 não passa a `x / 0`.
+- criar um erro de compilação: `x / passos` com passos = 0 não passa a `x / 0`, e o valor
+  de uma const local fica como está.
 
 Os comentários perdem-se, porque o AST não os guarda.
 
@@ -134,7 +135,11 @@ class Pass:
             return [s]
         if isinstance(s, A.VarDecl):
             used = any(isinstance(n, A.Ref) and n.symbol is s.sym for n in A.walk(self.unit))
-            return [] if not used and not self.can_fail(s.init, env) else [replace(s, init=self.fold(s.init, env))]
+            if not used and not self.can_fail(s.init, env):
+                return []
+            # o compilador segue o valor das constantes: calcular o de uma const local podia
+            # tornar visível, noutro sítio, uma divisão por zero ou um valor fora do intervalo
+            return [s] if s.const else [replace(s, init=self.fold(s.init, env))]
         if isinstance(s, A.Assign):
             if id(s) in self.dead and not self.can_fail(s.value, env):
                 return []

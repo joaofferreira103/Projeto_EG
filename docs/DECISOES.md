@@ -15,11 +15,12 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 | D5 | Problemas da Parte II são avisos, não erros | decidida (nov 2026) |
 | D6 | Relatório escrito no fim, a partir deste registo | decidida (27 dez 2026) |
 | A1 | Âmbito das análises: 7 avisos | provisória, implementada |
-| T1 | Transformação: simplificador Domo para Domo | proposta |
+| T1 | Transformação: simplificador Domo para Domo | decidida (27 dez 2026) |
 | D7 | O nó `activate` resume a cena que chama | decidida (27 dez 2026) |
 | D8 | Variáveis globais no grafo de interação | decidida (27 dez 2026) |
 | D9 | Efeitos dos comandos com o valor, no catálogo | decidida (27 dez 2026) |
 | S1 a S8 | Semântica de execução | decidida (27 dez 2026) |
+| S9, S10 | Divisão inteira com negativos, avaliação de `and`/`or` | provisória, em uso |
 
 ## Decididas
 
@@ -45,13 +46,13 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 
 **A1. Âmbito das análises.** Implementados `ruleConflict`, `triggerCycle`, `deadRule`, `deadBranch`, `deadStore`, `stateOverride` e `unusedVariable`, que sai de graça de `deadStore`. O enunciado pede uma análise. Estas cobrem os dois tipos (dentro de uma regra e entre regras) e alimentam a transformação. As restantes ficam como trabalho futuro.
 
-**T1. Simplificador Domo para Domo.** Usa os resultados das análises: dobra constantes, remove ramos mortos, escritas mortas e regras que nunca disparam. Só remove escritas em variáveis **locais**, porque uma escrita num dispositivo pode disparar um `on change`. A evidência de correção vem de comparar o original e o simplificado no interpretador.
+**T1. Simplificador Domo para Domo.** Usa os resultados das análises: dobra constantes, remove ramos mortos, escritas mortas e regras que nunca disparam. Só remove escritas em variáveis **locais**, porque uma escrita num dispositivo pode disparar um `on change`. A evidência de correção vem de comparar o original e o simplificado no simulador. Descrição e argumento de correção em [TRANSFORMACAO.md](TRANSFORMACAO.md).
 
 ### Semântica de execução
 
 A Parte I define que programas são válidos, mas o repositório não diz o que acontece quando correm. Sem isso não se pode afirmar que a transformação preserva o significado. **Por verificar:** se o relatório da Parte I, que não está no repositório, define `priority` da mesma forma que S1.
 
-Todas estão **decididas** (27 dez 2026).
+S1 a S8 estão **decididas** (27 dez 2026). S9 e S10 surgiram ao fazer o simulador e são provisórias.
 
 | # | Pergunta | Resposta | Razão |
 |---|---|---|---|
@@ -63,6 +64,8 @@ Todas estão **decididas** (27 dez 2026).
 | S6 | Quando se avalia o `when`? | No instante do evento, para todas as regras desse evento, antes de correr qualquer uma. | O resultado das condições não depende da ordem das regras, e para detetar conflitos basta ver se as duas guardas podem ser verdadeiras ao mesmo tempo. Custo: uma regra pode correr quando a sua condição já deixou de ser verdadeira. |
 | S7 | Quando correm as regras `on change`? | Ficam em fila e correm quando a regra atual acaba ou chega a um `wait`. | Cada regra corre sem interrupções, o que simplifica o simulador e a prova. Custo: a reação não é imediata e pode não ver valores intermédios. |
 | S8 | Divisão por zero ou valor fora do intervalo durante a execução? | A execução dessa regra para e o erro fica registado. O que já foi feito mantém-se. | A casa continua a funcionar. Os casos constantes já são erro de compilação. |
+| S9 | Quanto é `-7 / 2`? | -3, arredonda para zero, e `-7 % 2` é -1. | É o que fazem C e Java. A Parte I deixava o caso por definir. |
+| S10 | `and` e `or` avaliam sempre os dois lados? | Não, o direito só se for preciso. | Permite proteger uma divisão: `n != 0 and 10 / n > 1`. |
 
 **Consequência de S3 para as análises.** Durante um `wait`, outras regras podem mudar dispositivos e variáveis globais. As cadeias definição-uso ainda não contam com isso: assumem que o valor escrito antes do `wait` é o que se lê depois. A propagação de constantes já esquece esses valores em cada `wait`, incluindo os que estão dentro de cenas ativadas. As variáveis locais não são afetadas.
 
