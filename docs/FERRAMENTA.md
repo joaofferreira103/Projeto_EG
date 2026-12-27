@@ -65,7 +65,7 @@ Se o programa tiver erros, mostra os erros junto das linhas. Sem o Graphviz, os 
 
 ## 4. Porque estas formas de interação
 
-Uma linha de comandos serve para usar passo a passo, em scripts e nos testes. A página serve quem configura a casa: os problemas do Domo estão nas relações entre regras, que se percebem melhor num grafo do que numa lista. Uma extensão para o VS Code ficou de fora por falta de tempo. As análises já dão a linha e a coluna de cada aviso, que é o que ela precisaria.
+Uma linha de comandos serve para usar passo a passo, em scripts e nos testes. A página serve quem configura a casa: os problemas do Domo estão nas relações entre regras, que se percebem melhor num grafo do que numa lista. Uma extensão para o VS Code fica como trabalho futuro. As análises já dão a linha e a coluna de cada aviso, que é o que ela precisaria.
 
 ## 5. Verificação
 

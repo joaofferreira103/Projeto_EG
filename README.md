@@ -120,7 +120,7 @@ experimentos/      estudos pontuais (avaliação do LarkAG)
 
 ## Como instalar
 
-É preciso Python 3.10 ou mais recente. O [Graphviz](https://graphviz.org/download/) (comando `dot`) é opcional e serve para desenhar os grafos.
+É preciso Python 3.10 ou mais recente (testado com o 3.14). O [Graphviz](https://graphviz.org/download/) (comando `dot`) é opcional e serve para desenhar os grafos.
 
 ```
 python3 -m venv .venv
