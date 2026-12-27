@@ -35,7 +35,7 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 
 **D5. Avisos, não erros.** O programa está bem formado e muitas deteções são aproximadas, por isso a decisão é do utilizador. Catálogo em [AVISOS.md](AVISOS.md).
 
-**D6. Relatório no fim.** O grupo tem 2 elementos, confirmado com o docente (o enunciado fala em 3).
+**D6. Relatório no fim.** O grupo tem 2 elementos, confirmado com o docente (o enunciado fala em 3). Na Parte I, o docente disse que não era preciso um relatório técnico e que um `.md` simples servia, por isso não há um relatório anterior no repositório (27 dez 2026).
 
 **D7. O nó `activate` resume a cena que chama.** (27 dez 2026) As cadeias definição-uso ignoravam o que a cena escrevia, e uma leitura depois de `activate` ficava ligada a um valor antigo. O nó de chamada passa a ter três conjuntos: o que a cena lê de fora, o que pode escrever e o que escreve em todos os caminhos. Só este último apaga definições anteriores. Alternativa rejeitada: copiar o CFG da cena para cada chamada, que faz crescer os grafos e não ganha precisão com uma linguagem sem parâmetros. Limitação: uma escrita dentro de `for` ou `repeat` conta sempre como possível, mesmo quando o ciclo corre de certeza.
 
@@ -53,7 +53,7 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 
 ### Semântica de execução
 
-A Parte I define que programas são válidos, mas o repositório não diz o que acontece quando correm. Sem isso não se pode afirmar que a transformação preserva o significado. **Por verificar:** se o relatório da Parte I, que não está no repositório, define `priority` da mesma forma que S1.
+A Parte I define que programas são válidos, mas o repositório não diz o que acontece quando correm. Sem isso não se pode afirmar que a transformação preserva o significado. **Por verificar:** se o texto entregue na Parte I, que não está no repositório, define `priority` da mesma forma que S1.
 
 S1 a S8 estão **decididas** (27 dez 2026). S9 e S10 surgiram ao fazer o simulador e são provisórias.
 

@@ -55,7 +55,7 @@ Em `domo/analyses.py`, com os avisos a apontar a linha:
 
 ### 5. Relatório e apresentação (até 13 jan)
 
-- [ ] Pôr o relatório da Parte I no repositório e estendê-lo a partir de DECISOES.md e dos capítulos em `docs/`.
+- [ ] Escrever o relatório em Markdown, a cobrir as duas partes, a partir do README, de DECISOES.md e dos capítulos em `docs/`. Se aparecer o texto entregue na Parte I, aproveita-se.
 - [ ] Slides e ensaio da demo.
 
 O dia 14 fica só para a entrega.
