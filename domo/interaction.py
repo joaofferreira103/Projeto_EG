@@ -187,7 +187,7 @@ def main(argv=None):
     import sys
     from .builder import load_file
     from .render import emit
-    ap = argparse.ArgumentParser(description="Grafo de interação de regras.")
+    ap = argparse.ArgumentParser(prog="python -m domo graph", description="Grafo de interação de regras.")
     ap.add_argument("ficheiro")
     ap.add_argument("--formato", choices=["texto", "dot", "mermaid", "svg"], default="texto")
     ap.add_argument("-o", "--saida")

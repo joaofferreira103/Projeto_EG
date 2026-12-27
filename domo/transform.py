@@ -244,7 +244,7 @@ def main(argv=None):
     import sys
     from .builder import load_file
     from .render import emit
-    ap = argparse.ArgumentParser(description="Simplifica um programa Domo sem mudar o que ele faz.")
+    ap = argparse.ArgumentParser(prog="python -m domo transform", description="Simplifica um programa Domo sem mudar o que ele faz.")
     ap.add_argument("ficheiro")
     ap.add_argument("--diff", action="store_true", help="mostra só o que mudou")
     ap.add_argument("-o", "--saida")

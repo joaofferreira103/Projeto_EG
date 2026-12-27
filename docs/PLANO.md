@@ -9,10 +9,10 @@ Entrega a **14 de janeiro de 2027** (GitHub), apresentação a **15 de janeiro**
 | 1. CFG e outras representações | feito | — |
 | 2. Análise estática | 7 avisos feitos, em [ANALISES.md](ANALISES.md) | — |
 | 3. Transformação com evidência de correção | feita, em [TRANSFORMACAO.md](TRANSFORMACAO.md) | — |
-| 4. Ferramenta integrada | cada módulo corre à parte | comando único e relatório HTML |
+| 4. Ferramenta integrada | feita, em [FERRAMENTA.md](FERRAMENTA.md) | — |
 | Relatório e apresentação | capítulos soltos em `docs/`, 4 casos em `docs/apresentacao/` | juntar tudo no fim |
 
-A bateria de testes passa toda (269/269).
+A bateria de testes passa toda (299/299).
 
 ## Etapas
 
@@ -49,9 +49,9 @@ Em `domo/analyses.py`, com os avisos a apontar a linha:
 
 ### 4. Ferramenta (até 9 jan)
 
-- [ ] `python -m domo {check,ast,cfg,graph,analyze,transform,simulate,report}`.
-- [ ] Relatório HTML com grafos e avisos, para a demo.
-- [ ] README atualizado e instalação testada de raiz.
+- [x] `python -m domo {check,ast,format,cfg,graph,analyze,transform,simulate,report}`.
+- [x] Relatório HTML com grafos e avisos, para a demo.
+- [x] README atualizado e instalação testada de raiz.
 
 ### 5. Relatório e apresentação (até 13 jan)
 

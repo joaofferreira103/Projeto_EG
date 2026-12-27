@@ -91,18 +91,18 @@ def analyse(src: str, show_tokens=False, show_tree=False, show_stats=False, out=
     return 0
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m domo check", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ficheiro")
     ap.add_argument("--tokens", action="store_true")
     ap.add_argument("--tree", action="store_true")
     ap.add_argument("--derivacao", action="store_true", help="árvore de derivação completa")
     ap.add_argument("--stats", action="store_true")
     ap.add_argument("--skip-sem", action="store_true", help="ignora a verificação semântica")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     src = Path(a.ficheiro).read_text(encoding="utf-8")
-    sys.exit(analyse(src, a.tokens, a.tree, a.stats, show_derivation=a.derivacao, skip_semantic=a.skip_sem))
+    return analyse(src, a.tokens, a.tree, a.stats, show_derivation=a.derivacao, skip_semantic=a.skip_sem)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

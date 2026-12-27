@@ -19,6 +19,7 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 | D7 | O nó `activate` resume a cena que chama | decidida (27 dez 2026) |
 | D8 | Variáveis globais no grafo de interação | decidida (27 dez 2026) |
 | D9 | Efeitos dos comandos com o valor, no catálogo | decidida (27 dez 2026) |
+| F1 | Comando único e página HTML, sem extensão VS Code | provisória, implementada |
 | S1 a S8 | Semântica de execução | decidida (27 dez 2026) |
 | S9, S10 | Divisão inteira com negativos, avaliação de `and`/`or` | provisória, em uso |
 
@@ -47,6 +48,8 @@ Estados: **decidida**, **proposta** (falta o grupo confirmar), **provisória** (
 **A1. Âmbito das análises.** Implementados `ruleConflict`, `triggerCycle`, `deadRule`, `deadBranch`, `deadStore`, `stateOverride` e `unusedVariable`, que sai de graça de `deadStore`. O enunciado pede uma análise. Estas cobrem os dois tipos (dentro de uma regra e entre regras) e alimentam a transformação. As restantes ficam como trabalho futuro.
 
 **T1. Simplificador Domo para Domo.** Usa os resultados das análises: dobra constantes, remove ramos mortos, escritas mortas e regras que nunca disparam. Só remove escritas em variáveis **locais**, porque uma escrita num dispositivo pode disparar um `on change`. A evidência de correção vem de comparar o original e o simplificado no simulador. Descrição e argumento de correção em [TRANSFORMACAO.md](TRANSFORMACAO.md).
+
+**F1. Comando único e página HTML.** A linha de comandos serve para scripts e testes. A página mostra as relações entre regras, que é onde estão os problemas do Domo, e abre sem instalar nada. A extensão VS Code fica como trabalho futuro. Arquitetura em [FERRAMENTA.md](FERRAMENTA.md).
 
 ### Semântica de execução
 

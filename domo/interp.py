@@ -367,7 +367,7 @@ def main(argv=None):
     import sys
     from pathlib import Path
     from .builder import load_file
-    ap = argparse.ArgumentParser(description="Simula uma casa com uma sequência de eventos.")
+    ap = argparse.ArgumentParser(prog="python -m domo simulate", description="Simula uma casa com uma sequência de eventos.")
     ap.add_argument("ficheiro")
     ap.add_argument("cenario")
     ap.add_argument("--inverter-empates", action="store_true",

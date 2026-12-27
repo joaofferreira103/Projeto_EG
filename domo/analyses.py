@@ -346,7 +346,7 @@ def main(argv=None):
     import argparse
     import sys
     from .builder import load_file
-    ap = argparse.ArgumentParser(description="Avisos sobre a configuração da casa.")
+    ap = argparse.ArgumentParser(prog="python -m domo analyze", description="Avisos sobre a configuração da casa.")
     ap.add_argument("ficheiro")
     a = ap.parse_args(argv)
     r = load_file(a.ficheiro)

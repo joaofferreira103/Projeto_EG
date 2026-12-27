@@ -326,7 +326,7 @@ def main(argv=None):
     import sys
     from .builder import load_file
     from .render import emit
-    ap = argparse.ArgumentParser(description="Grafo de fluxo de controlo das regras e cenas.")
+    ap = argparse.ArgumentParser(prog="python -m domo cfg", description="Grafo de fluxo de controlo das regras e cenas.")
     ap.add_argument("ficheiro")
     ap.add_argument("--unidade", help="regra ou cena (nome simples ou qualificado); omisso = todas")
     ap.add_argument("--formato", choices=["texto", "dot", "mermaid", "svg"], default="texto")

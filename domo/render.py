@@ -22,6 +22,7 @@ class GNode:
     label: str
     shape: str = "box"          # box diamond oval hexagon rounded note
     style: str = ""             # "" ou bold
+    fill: str = ""              # cor de fundo (só em DOT e SVG)
 
 
 @dataclass
@@ -38,6 +39,7 @@ class Graph:
     nodes: List[GNode] = field(default_factory=list)
     edges: List[GEdge] = field(default_factory=list)
     clusters: Dict[str, List[str]] = field(default_factory=dict)   # título -> ids dos nós
+    direction: str = "TB"       # TB (de cima para baixo) ou LR (só em DOT e SVG)
 
 
 def _dot_str(s: str) -> str:
@@ -45,15 +47,18 @@ def _dot_str(s: str) -> str:
 
 
 def to_dot(g: Graph) -> str:
-    out = ["digraph G {", f"  label={_dot_str(g.title)}; labelloc=t;",
+    out = ["digraph G {", f"  label={_dot_str(g.title)}; labelloc=t; rankdir={g.direction};",
            '  node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];']
     in_cluster = {n for ids in g.clusters.values() for n in ids}
 
     def node_line(n: GNode) -> str:
         attrs = [f"label={_dot_str(n.label)}", f"shape={SHAPES_DOT[n.shape]}"]
-        styles = [s for s in (n.style, "rounded" if n.shape == "rounded" else "") if s]
+        styles = [s for s in (n.style, "rounded" if n.shape == "rounded" else "",
+                              "filled" if n.fill else "") if s]
         if styles:
             attrs.append(f'style="{",".join(styles)}"')
+        if n.fill:
+            attrs.append(f'fillcolor="{n.fill}"')
         return f"{n.id} [{', '.join(attrs)}];"
 
     by_id = {n.id: n for n in g.nodes}

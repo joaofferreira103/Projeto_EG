@@ -254,12 +254,19 @@ def dump(node, indent: int = 0) -> str:
     return "\n".join(out)
 
 
-if __name__ == "__main__":
-    r = load_file(sys.argv[1])
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(prog="python -m domo ast", description="Mostra o AST com os tipos e os nomes resolvidos.")
+    ap.add_argument("ficheiro")
+    r = load_file(ap.parse_args(argv).ficheiro)
     if r.syntax_error:
-        print(r.syntax_error)
-        sys.exit(2)
+        print(r.syntax_error, file=sys.stderr)
+        return 2
     print(dump(r.program))
     for e in r.errors:
-        print(e)
-    sys.exit(3 if r.errors else 0)
+        print(e, file=sys.stderr)
+    return 3 if r.errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

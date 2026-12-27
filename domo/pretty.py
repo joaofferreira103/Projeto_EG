@@ -209,10 +209,18 @@ def program(p: A.Program) -> str:
     return f"home {string(p.name)} {decls_block(p.decls, 0)}\n"
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    import argparse
     from .builder import load_file
-    r = load_file(sys.argv[1])
+    ap = argparse.ArgumentParser(prog="python -m domo format", description="Volta a escrever o programa com a formatação normal (perde os comentários).")
+    ap.add_argument("ficheiro")
+    r = load_file(ap.parse_args(argv).ficheiro)
     if r.program is None:
-        print(r.syntax_error)
-        sys.exit(2)
+        print(r.syntax_error, file=sys.stderr)
+        return 2
     sys.stdout.write(pretty(r.program))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
